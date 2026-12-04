@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GameUpdate LK - අලුත්ම Game Updates</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800&family=Inter:wght@400;500;600;700&family=Noto+Sans+Sinhala:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="logo">🎮 <span>Game</span>Update LK</div>
+  <div class="top-actions">
+    <span class="live-dot"></span><span class="live-text">LIVE</span>
+    <button class="btn-admin" onclick="openAdmin()">🔐 ඇඩ්මින්</button>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="hero-badge">🇱🇰 ශ්‍රී ලංකාවේ No.1 Gaming News Site</div>
+  <h1>අලුත්ම <span class="grad">Game Updates</span><br>එක තැනකින්!</h1>
+  <p>Free Fire • COC • PUBG • COD Mobile — කවද්ද එන්නේ, මොනාද හම්බෙන්නේ, Rewards මොනාද කියලා ඔක්කොම මෙතන.</p>
+  <div class="hero-stats">
+    <div><b id="statGames">4</b><span>Games</span></div>
+    <div><b id="statUpdates">4</b><span>Updates</span></div>
+    <div><b>100%</b><span>Free</span></div>
+    <div><b>🇱🇰</b><span>Sinhala</span></div>
+  </div>
+  <p class="last-upd">Last Updated: <span id="lastUpdated">2026-12-04</span> • <span class="warn">Leak කියලා තියෙන ඒවා Official නෙවෙයි</span></p>
+</section>
+
+<section class="section">
+  <h2 class="sec-title">🔥 Trending Now</h2>
+  <div id="trending" class="trending"></div>
+</section>
+
+<section class="section">
+  <div class="controls">
+    <input id="search" placeholder="🔍 Game එකක් හොයන්න... Free Fire, COC, PUBG, COD" oninput="render()">
+    <div class="filters" id="filters">
+      <button class="active" data-f="all" onclick="setFilter('all',this)">All</button>
+      <button data-f="freefire" onclick="setFilter('freefire',this)">🔥 Free Fire</button>
+      <button data-f="coc" onclick="setFilter('coc',this)">👑 COC</button>
+      <button data-f="pubg" onclick="setFilter('pubg',this)">🎯 PUBG</button>
+      <button data-f="cod" onclick="setFilter('cod',this)">💥 COD Mobile</button>
+    </div>
+  </div>
+  <div id="games" class="grid"></div>
+  <p id="empty" class="empty" style="display:none">මේ Game එකට Update එකක් නෑ 😢</p>
+</section>
+
+<section class="section newsletter">
+  <h2>📩 Update එකක් ආපු ගමන් දැනගන්න</h2>
+  <p>Email එක දාන්න, අලුත් Update එකක් ආපු ගමන් ඔයාට දැනගන්න පුළුවන්.</p>
+  <div class="news-row"><input id="email" placeholder="ඔයාගේ Email එක"><button onclick="subscribe()">Subscribe</button></div>
+  <small id="newsMsg"></small>
+</section>
+
+<footer>© 2026 GameUpdate LK • Made for Sri Lankan Gamers 🇱🇰</footer>
+
+<!-- DETAIL MODAL -->
+<div id="detailModal" class="modal" onclick="if(event.target===this)closeDetail()">
+  <div class="modal-card">
+    <button class="close" onclick="closeDetail()">✕</button>
+    <div id="detailContent"></div>
+  </div>
+</div>
+
+<!-- ADMIN MODAL -->
+<div id="adminModal" class="modal" onclick="if(event.target===this)closeAdmin()">
+  <div class="modal-card admin-card">
+    <button class="close" onclick="closeAdmin()">✕</button>
+    <div id="adminLogin">
+      <h2>🔐 Admin Login</h2><p>Demo PIN: <b>1234</b></p>
+      <input id="pin" type="password" placeholder="PIN එක ගහන්න - 1234">
+      <button onclick="checkPin()">Login</button><p id="pinErr" class="err"></p>
+    </div>
+    <div id="adminPanel" style="display:none">
+      <h2>🛠️ Admin Panel - අලුත් Update එකක් දාන්න</h2>
+      <input type="hidden" id="editId">
+      <label>Game එක</label>
+      <select id="fGame"><option value="freefire">🔥 Free Fire</option><option value="coc">👑 Clash of Clans (COC)</option><option value="pubg">🎯 PUBG</option><option value="cod">💥 COD Mobile</option><option value="other">🎮 Other</option></select>
+      <label>Title එක</label><input id="fTitle" placeholder="උදා: Winter Wasteland x Fallout">
+      <label>Date එක</label><input id="fDate" type="date" value="2026-12-09">
+      <label>Status</label><select id="fStatus"><option>CONFIRMED ✅</option><option>EXPECTED</option><option>LEAK ⚠️</option></select>
+      <label>Source</label><input id="fSource" placeholder="උදා: Official - callofduty.com">
+      <label>Details / මොනාද අලුතෙන් හම්බෙන්නේ?</label><textarea id="fDetails" rows="4" placeholder="අලුත් Mode, Gun, Map..."></textarea>
+      <label>Rewards / Free Items</label><input id="fRewards" placeholder="උදා: Free Skin, Battle Pass...">
+      <button class="btn-save" id="saveBtn" onclick="saveUpdate()">➕ Update එක දාන්න</button>
+      <button class="btn-cancel" onclick="cancelEdit()">Cancel</button>
+      <h3 style="margin-top:22px">📋 Manage Updates</h3>
+      <div id="manageList"></div>
+      <div style="background:rgba(34,197,94,.12);border:1px solid #22c55e;border-radius:14px;padding:14px;margin-top:16px">
+      <b>🚀 Site එක Internet එකේ Update කරන්න</b>
+      <p style="font-size:13px;color:#cbd5e1;margin:6px 0 10px">Admin එකෙන් දාපු Update ටික අනිත් අයට පෙන්නන්න නම් මේ button එක ඔබලා අලුත් script.js එක download කරලා Netlify එකට ආපහු drag කරන්න.</p>
+      <button class="btn-save" onclick="downloadForNetlify()">⬇️ Netlify එකට දාන්න - අලුත් script.js Download කරන්න</button>
+      <p id="publishMsg" style="font-size:13px;color:#22c55e"></p>
+      </div>
+      <div style="background:rgba(139,92,246,.12);border:1px solid #8b5cf6;border-radius:14px;padding:14px;margin-top:16px">
+      <b>🤖 100% Auto - GitHub Publish (Option 2)</b>
+      <p style="font-size:13px;color:#cbd5e1;margin:6px 0 10px">GitHub එකට connect කරාම, මෙතනින් Update එක දැම්ම ගමන්ම GitHub → Netlify auto live වෙනවා. Drag කරන්න ඕනේ නෑ. Token එක එක පාරක් විතරක් දාන්න ඕනේ.</p>
+      <label>GitHub Username</label><input id="ghUser" placeholder="උදා: gihan123">
+      <label>Repo Name</label><input id="ghRepo" placeholder="උදා: gameupdate-lk" value="gameupdate-lk">
+      <label>Branch</label><input id="ghBranch" placeholder="main" value="main">
+      <label>GitHub Token (ghp_... - එක පාරක් විතරක්)</label><input id="ghToken" type="password" placeholder="GitHub > Settings > Developer settings > Tokens">
+      <button class="btn-save" onclick="saveGithubSettings()">💾 GitHub Settings Save කරන්න</button>
+      <button class="btn-save" style="background:#8b5cf6;margin-top:8px" onclick="publishToGithub()">🚀 GitHub එකට Publish කරන්න - Auto Live!</button>
+      <p id="ghMsg" style="font-size:13px;color:#c084fc"></p>
+      <small style="color:#94a3b8">Token එක ඔයාගේ browser එකේ විතරයි save වෙන්නේ. කාටවත් පෙන්නේ නෑ.</small>
+      </div>
+      <button class="btn-back" onclick="closeAdmin()">⬅ ආපහු යන්න</button>
+    </div>
+  </div>
+</div>
+<script src="script.js"></script>
+</body>
+</html>
